@@ -136,9 +136,11 @@ async function main() {
   };
   await send('Page.enable');
   await send('Runtime.enable');
-  await send('Page.navigate', { url: 'file:///' + path.join(root, 'index.html').replaceAll('\\', '/') });
+  await send('Page.navigate', { url: 'file:///' + path.join(root, 'index.html').replaceAll('\\', '/') + '?mode=study#unit' });
   await delay(300);
   await check('location.pathname.endsWith("/flashcard/index.html") && typeof state !== "undefined"', 'Root index redirects to working flashcard page');
+  await check('new URLSearchParams(location.search).get("v") === "kanji-40" && new URLSearchParams(location.search).get("mode") === "study" && location.hash === "#unit"', 'Redirect uses the current deck URL and preserves the original query and fragment');
+  await check('[...document.scripts].some(script => script.src.endsWith("/script.js?v=kanji-40"))', 'The deck script uses a versioned URL');
   await evaluate('localStorage.clear(); localStorage.setItem("kotoba-unit01-v1", JSON.stringify({ version: 1, activePart: 0, statuses: { "身長|しんちょう": "known" }, sessions: [] }))');
   await reload();
   await check('vocabulary.length === 40 && parts.length === 1 && parts[0].length === 40 && $("course-description").textContent === "40 từ · 1 phần học"', '40 words in one part');
