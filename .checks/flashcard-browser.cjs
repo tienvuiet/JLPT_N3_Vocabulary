@@ -139,8 +139,8 @@ async function main() {
   await send('Page.navigate', { url: 'file:///' + path.join(root, 'index.html').replaceAll('\\', '/') + '?mode=study#unit' });
   await delay(300);
   await check('location.pathname.endsWith("/flashcard/index.html") && typeof state !== "undefined"', 'Root index redirects to working flashcard page');
-  await check('new URLSearchParams(location.search).get("v") === "kanji-40" && new URLSearchParams(location.search).get("mode") === "study" && location.hash === "#unit"', 'Redirect uses the current deck URL and preserves the original query and fragment');
-  await check('[...document.scripts].some(script => script.src.endsWith("/script.js?v=kanji-40"))', 'The deck script uses a versioned URL');
+  await check('new URLSearchParams(location.search).get("v") === "kanji-40-v2" && new URLSearchParams(location.search).get("mode") === "study" && location.hash === "#unit"', 'Redirect uses the current deck URL and preserves the original query and fragment');
+  await check('[...document.scripts].some(script => script.src.endsWith("/script.js?v=kanji-40-v2")) && [...document.styleSheets].some(sheet => sheet.href?.endsWith("/style.css?v=kanji-40-v2"))', 'The deck script and stylesheet use versioned URLs');
   await evaluate('localStorage.clear(); localStorage.setItem("kotoba-unit01-v1", JSON.stringify({ version: 1, activePart: 0, statuses: { "身長|しんちょう": "known" }, sessions: [] }))');
   await reload();
   await check('vocabulary.length === 40 && parts.length === 1 && parts[0].length === 40 && $("course-description").textContent === "40 từ · 1 phần học"', '40 words in one part');
@@ -206,12 +206,49 @@ async function main() {
   await check('document.documentElement.scrollWidth <= innerWidth', 'Desktop has no horizontal overflow');
   let screenshot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
   fs.writeFileSync(path.join(__dirname, 'desktop.png'), Buffer.from(screenshot.data, 'base64'));
+  const mouse = (type, x, y, buttons = 0) => send('Input.dispatchMouseEvent', {
+    type, x, y, buttons, button: 'left',
+    clickCount: type === 'mouseMoved' ? 0 : 1
+  });
+  const selectCardText = async id => {
+    const { left, right, y } = await evaluate(`(() => {
+      const range = document.createRange();
+      range.selectNodeContents($(${JSON.stringify(id)}));
+      const rect = range.getBoundingClientRect();
+      return { left: rect.left + 1, right: rect.right - 1, y: rect.top + rect.height / 2 };
+    })()`);
+    await mouse('mousePressed', left, y, 1);
+    await mouse('mouseMoved', right, y, 1);
+    await mouse('mouseReleased', right, y);
+  };
+  await selectCardText('kanji');
+  await check('getSelection().toString() === $("kanji").textContent && !isFlipped', 'Dragging selects the front text without flipping');
+  const { x, y } = await evaluate('(() => { const rect = $("flashcard").getBoundingClientRect(); return { x: rect.left + 20, y: rect.top + 20 }; })()');
+  await mouse('mousePressed', x, y, 1);
+  await mouse('mouseReleased', x, y);
+  await delay(650);
+  await check('isFlipped', 'Clicking the card still flips after selecting text');
+  await selectCardText('hiragana');
+  await check('getSelection().toString() === $("hiragana").textContent && isFlipped', 'Dragging selects the back text without flipping');
+  await evaluate('document.addEventListener("copy", event => { window.copiedCardText = getSelection().toString(); event.preventDefault(); }, { once: true });');
+  await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'c', code: 'KeyC', modifiers: 2, windowsVirtualKeyCode: 67 });
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'c', code: 'KeyC', modifiers: 2, windowsVirtualKeyCode: 67 });
+  await check('window.copiedCardText === $("hiragana").textContent && isFlipped', 'Ctrl+C receives the selected text and keeps the answer visible');
+  await evaluate('$("flashcard").focus()');
+  await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+  await check('!isFlipped && getSelection().isCollapsed', 'Enter flips the focused card and clears the hidden selection');
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await delay(200);
   await check('document.documentElement.scrollWidth <= innerWidth && $("flashcard").getBoundingClientRect().width <= innerWidth', '390px mobile has no horizontal overflow');
-  await evaluate('$("flashcard").click()');
+  await send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  await evaluate('$("flashcard").scrollIntoView({ block: "center" })');
+  const tapPoint = await evaluate('(() => { const rect = $("kanji").getBoundingClientRect(); return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }; })()');
+  await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [tapPoint] });
+  await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await send('Emulation.setTouchEmulationEnabled', { enabled: false });
   await delay(700);
-  await check('isFlipped && $("han-viet").textContent === "BAO" && $("han-viet").getBoundingClientRect().top >= $("flashcard").getBoundingClientRect().top && $("meaning").getBoundingClientRect().bottom <= $("flashcard").getBoundingClientRect().bottom', 'Han-Viet explanation and answer fit on mobile card');
+  await check('isFlipped && $("han-viet").textContent === "BAO" && $("han-viet").getBoundingClientRect().top >= $("flashcard").getBoundingClientRect().top && $("meaning").getBoundingClientRect().bottom <= $("flashcard").getBoundingClientRect().bottom', 'Tapping flips the mobile card and the full answer fits');
   screenshot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
   fs.writeFileSync(path.join(__dirname, 'mobile.png'), Buffer.from(screenshot.data, 'base64'));
   await send('Emulation.setDeviceMetricsOverride', { width: 320, height: 740, deviceScaleFactor: 1, mobile: true });

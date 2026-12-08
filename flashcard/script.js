@@ -192,13 +192,18 @@ parts.forEach((part, index) => {
 function setFlipped(value) {
   const word = wordsByKey.get(currentSession().currentKey);
   if (!word) value = false;
+  const card = $("flashcard");
+  if (value !== isFlipped) {
+    const selection = window.getSelection();
+    if (selection && !selection.isCollapsed && selection.containsNode(card, true)) selection.removeAllRanges();
+  }
   isFlipped = value;
-  $("flashcard").classList.toggle("is-flipped", value);
-  $("flashcard").setAttribute("aria-pressed", String(value));
+  card.classList.toggle("is-flipped", value);
+  card.setAttribute("aria-pressed", String(value));
   $("card-front").setAttribute("aria-hidden", String(value));
   $("card-back").setAttribute("aria-hidden", String(!value));
   if (!word) return;
-  $("flashcard").setAttribute("aria-label", value
+  card.setAttribute("aria-label", value
     ? `Hán-Việt: ${word.hanViet || "Chưa bổ sung"}. ${word.kanjiMeaning || ""}. ${word.hiragana}. ${word.meaning}. Lật thẻ để xem lại Kanji.`
     : `${word.kanji}. Lật thẻ để xem Hán-Việt, nghĩa từng chữ Kanji, Hiragana và nghĩa của từ.`);
   $("flip-hint").textContent = value
@@ -221,7 +226,6 @@ function render() {
       + (state.activePart + 1 < parts.length ? " Chọn phần tiếp theo để học thêm." : "");
   $("switch-group").textContent = session.filter === "known" ? "Ôn từ chưa thuộc →" : "Ôn từ đã thuộc →";
   $("shuffle").disabled = order.length <= 1;
-  $("flashcard").disabled = empty;
   $("known").disabled = empty;
   $("not-known").disabled = empty;
   // Tắt hiệu ứng khi đổi từ, tránh hiện đáp án trong lúc mặt sau đang xoay.
@@ -377,7 +381,19 @@ function resetPart() {
   $("feedback").textContent = "Bắt đầu lại phần này từ thẻ đầu tiên. Chúc bạn học vui!";
 }
 
-$("flashcard").addEventListener("click", () => setFlipped(!isFlipped));
+const flashcard = $("flashcard");
+let selectionAtPress = null;
+flashcard.addEventListener("pointerdown", () => {
+  const selection = window.getSelection();
+  selectionAtPress = selection && !selection.isCollapsed ? selection.getRangeAt(0) : null;
+});
+flashcard.addEventListener("click", event => {
+  const selection = window.getSelection();
+  // Nếu thao tác vừa tạo vùng chọn trên thẻ, giữ nguyên mặt đang đọc.
+  if (event.detail > 0 && selection && !selection.isCollapsed &&
+      selection.getRangeAt(0) !== selectionAtPress && selection.containsNode(flashcard, true)) return;
+  setFlipped(!isFlipped);
+});
 $("previous").addEventListener("click", previousWord);
 $("next").addEventListener("click", () => nextWord());
 $("shuffle").addEventListener("click", shuffleWords);
@@ -392,10 +408,10 @@ document.addEventListener("keydown", event => {
   if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
   // Không cản nhập liệu nếu sau này bổ sung ô tìm kiếm hay form.
   if (event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable='true']")) return;
-  if (event.code === "Space" || event.key === " ") {
-    // Để Space kích hoạt nút chọn nhóm khi nút đó đang được focus.
-    if (event.target instanceof Element && event.target.closest("button:not(#flashcard)")) return;
-    event.preventDefault(); // Không cuộn trang hoặc kích hoạt lại nút đang focus.
+  if (event.code === "Space" || event.key === " " || (event.key === "Enter" && event.target === flashcard)) {
+    // Để Space kích hoạt nút đang được focus.
+    if (event.target instanceof Element && event.target.closest("button")) return;
+    event.preventDefault();
     setFlipped(!isFlipped);
   } else if (event.key === "ArrowLeft") {
     event.preventDefault(); previousWord();

@@ -15,9 +15,9 @@
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; color: var(--ink); background: var(--paper); font-family: var(--font-ui); font-size: 14px; line-height: 1.6; }
-button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button, a, .flashcard { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 button { font: inherit; cursor: pointer; color: inherit; }
-button:focus-visible, a:focus-visible { outline: 3px solid #82ac84; outline-offset: 4px; }
+button:focus-visible, a:focus-visible, .flashcard:focus-visible { outline: 3px solid #82ac84; outline-offset: 4px; }
 button:disabled { opacity: .4; cursor: default; }
 button, progress { transition: background .2s, border-color .2s, box-shadow .2s, transform .2s; }
 .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 2; width: var(--sidebar-width); padding: 32px 24px 24px; display: flex; flex-direction: column; background: #fdfefa; border-right: 1px solid var(--line); overflow-y: auto; }
@@ -100,11 +100,13 @@ progress::-moz-progress-bar { border-radius: 20px; background: #709a67; }
 #word-status[data-status="missed"] { color: #8e6335; background: #fbf1e4; }
 #counter { padding-right: 2px; color: #6e7d71; font-weight: 650; font-variant-numeric: tabular-nums; }
 /* Hai mặt chung một ô grid: nội dung dài tự tăng chiều cao, không bị cắt. */
-.flashcard { display: block; width: 100%; min-height: 315px; height: auto; padding: 0; border: 0; border-radius: 19px; background: transparent; perspective: 1400px; }
+.flashcard { display: block; width: 100%; min-height: 315px; border-radius: 19px; text-align: center; cursor: pointer; perspective: 1400px; }
 .card-inner { display: grid; min-height: inherit; width: 100%; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
 .flashcard.is-flipped .card-inner { transform: rotateY(180deg); }
 .flashcard.no-animation .card-inner { transition: none; }
 .card-face { grid-area: 1 / 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: inherit; padding: 25px; border: 1px solid #d7e2d3; border-radius: 19px; background: linear-gradient(140deg, #fff, #fbfdf8); box-shadow: 0 8px 20px #3558390b; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.card-face > span:not(.answer-divider) { cursor: text; -webkit-user-select: text; user-select: text; }
+.card-face[aria-hidden="true"] { pointer-events: none; }
 .card-back { transform: rotateY(180deg); background: linear-gradient(140deg, #f5f9ee, #eef4e8); }
 .kanji { max-width: 100%; font-family: "Yu Mincho", "Hiragino Mincho ProN", "MS Mincho", serif; font-size: clamp(76px, 7vw, 106px); line-height: 1.35; letter-spacing: .06em; overflow-wrap: anywhere; color: #263e31; }
 .kanji.long-word { font-size: clamp(40px, 5.4vw, 68px); letter-spacing: .02em; }

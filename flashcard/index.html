@@ -6,13 +6,13 @@
   <meta name="description" content="Học 40 từ vựng tiếng Nhật Unit 01 bằng flashcard. Ôn riêng từ đã thuộc, chưa thuộc và lưu tiến trình ngay trên trình duyệt.">
   <title>Kotoba — Flashcard tiếng Nhật · Unit 01</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%233a5848'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='40' fill='%23fff'%3Eあ%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=kanji-40-v2">
   <!-- defer chờ HTML được đọc xong mới chạy JavaScript. -->
-  <script src="script.js?v=kanji-40" defer></script>
+  <script src="script.js?v=kanji-40-v2" defer></script>
 </head>
 <body>
   <aside class="sidebar" aria-label="Danh sách phần học">
-    <a class="brand" href="index.html?v=kanji-40" aria-label="Kotoba — Trang học từ vựng">
+    <a class="brand" href="index.html?v=kanji-40-v2" aria-label="Kotoba — Trang học từ vựng">
       <span class="brand-mark" lang="ja">あ</span>
       <span>kotoba<span class="brand-subtitle">MỖI NGÀY MỘT TỪ MỚI</span></span>
     </a>
@@ -46,12 +46,12 @@
         <div id="study-cards">
         <div class="card-meta"><span id="word-status">Từ mới</span><span id="counter">1 / 40</span></div>
         <!-- Hai mặt nằm chồng lên nhau. CSS xoay phần bên trong để lật thẻ. -->
-        <button id="flashcard" class="flashcard" type="button" aria-label="Lật thẻ để xem Hán-Việt, nghĩa từng chữ Kanji, Hiragana và nghĩa của từ" aria-pressed="false" aria-describedby="flip-hint">
+        <div id="flashcard" class="flashcard" role="button" tabindex="0" aria-label="Lật thẻ để xem Hán-Việt, nghĩa từng chữ Kanji, Hiragana và nghĩa của từ" aria-pressed="false" aria-describedby="flip-hint">
           <span class="card-inner">
             <span id="card-front" class="card-face card-front"><span id="kanji" class="kanji" lang="ja">包みます</span></span>
             <span id="card-back" class="card-face card-back" aria-hidden="true"><span class="han-viet-label">HÁN-VIỆT · NGHĨA TỪNG CHỮ</span><span id="han-viet" class="han-viet">BAO</span><span id="kanji-meaning" class="kanji-meaning">包 (bao): gói, bọc</span><span id="hiragana" class="hiragana" lang="ja">つつみます</span><span class="answer-divider"></span><span id="meaning" class="meaning">Gói, bọc</span></span>
           </span>
-        </button>
+        </div>
         <p id="flip-hint" class="flip-hint"><span aria-hidden="true">↻</span> Chạm vào thẻ hoặc nhấn Space để xem đáp án</p>
 
         <div class="rating-buttons"><button id="not-known" class="rating-button not-known" type="button"><span aria-hidden="true">↺</span> Chưa thuộc</button><button id="known" class="rating-button known" type="button"><span aria-hidden="true">✓</span> Đã thuộc</button></div>
