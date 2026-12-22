@@ -8,7 +8,7 @@ Website đã được tạo sẵn trong thư mục `flashcard`, sử dụng HTML
 flashcard/
 ├── index.html   # Nội dung và các nút trên trang
 ├── style.css    # Giao diện, responsive và hiệu ứng lật 3D
-└── script.js    # 153 từ từ bốn file Kanji và toàn bộ chức năng học
+└── script.js    # 158 thẻ từ bốn file Kanji và toàn bộ chức năng học
 ```
 
 Ba file đã có đầy đủ code. Bạn có thể mở chúng bằng VS Code hoặc Notepad để chỉnh sửa. Nếu tạo lại ở nơi khác, tạo thư mục `flashcard`, sao chép cả ba file vào cùng thư mục và lưu bằng **UTF-8**. Đảm bảo tên file không bị thành `index.html.txt`.
@@ -17,7 +17,7 @@ Ba file đã có đầy đủ code. Bạn có thể mở chúng bằng VS Code h
 
 Nhấp đúp `flashcard/index.html` để mở bằng Chrome, Edge hoặc Firefox. Không cần cài đặt hay chạy lệnh. Website dùng được khi không có mạng.
 
-- Chọn **Phần 1–4** để học 153 từ theo thứ tự trong `kanji.txt`, `kanji2.txt`, `kanji3.txt` và `kanji4.txt`. Ba phần đầu có 40 từ, phần cuối có 33 từ. Các từ trùng Kanji và Hiragana chỉ xuất hiện một lần.
+- Chọn **Phần 1–4** để học 158 thẻ theo thứ tự trong `kanji.txt`, `kanji2.txt`, `kanji3.txt` và `kanji4.txt`. Các phần lần lượt có 40, 40, 38 và 40 thẻ. Phần 4 chứa đủ từ trong `kanji4.txt`, kể cả các từ ôn lại, với tiến trình riêng cho từng thẻ.
 - Bấm tên phần trên thanh bên để mở hai mục **Chưa thuộc** và **Đã thuộc**, kèm số lượng từ, ngay bên dưới. Chọn phần khác sẽ thu gọn phần trước; bấm lại phần đang mở để thu gọn. Bấm mục con hoặc dùng hai nút phía trên thẻ để chọn nhóm muốn ôn. Từ mới và từ từng đánh dấu **Chưa nhớ** đều nằm trong **Chưa thuộc**; kết quả **Đã nhớ** đã lưu trước đây được chuyển vào **Đã thuộc**.
 - Mặt trước chỉ có từ tiếng Nhật trong trường `kanji`. Bấm vào thẻ hoặc nhấn **Space** để xem âm Hán-Việt, nghĩa cơ bản theo từng chữ Kanji, cách đọc Hiragana và nghĩa tiếng Việt của cả từ. Ví dụ `包みます` → `BAO` → `包 (bao): gói, bọc` → `つつみます` → Gói, bọc.
 - Bấm **← Từ trước** / **Từ tiếp →** hoặc dùng hai phím mũi tên để chuyển giữa các từ trong nhóm đang chọn. Số thứ tự hiển thị vị trí và tổng số từ của nhóm đó. Thẻ mới luôn quay về mặt Kanji.
@@ -41,7 +41,7 @@ Mở `script.js` và tìm `const vocabulary = [`, ngay đầu file. Thêm một 
 ];
 ```
 
-Lưu file, rồi F5. Website tự cập nhật tổng số từ và tự chia mỗi 40 từ thành một phần. Từ thứ 41 sẽ mở phần 2.
+Lưu file, rồi F5. Website tự cập nhật tổng số từ và chia tối đa 40 từ mỗi phần. Dùng trường `startsPart: true` trên thẻ đầu tiên nếu muốn bắt đầu phần mới sớm hơn.
 
 Trường `hanViet` lưu âm Hán-Việt của các chữ trong từ. Trường `kanjiMeaning` giải nghĩa cơ bản từng chữ. Khi thêm từ, hãy nhập đủ hai trường này cùng với `hiragana` và `meaning`. Chỉnh phần Hán-Việt hoặc giải nghĩa từng chữ vẫn giữ kết quả đã học.
 
@@ -53,7 +53,7 @@ Cách đọc bổ sung trong bộ thẻ. [Kōjien — 表す](https://imidas.jp/
 
 Tham khảo âm Hán-Việt cho các chữ mới. [券](https://hvdic.thivien.net/whv/%E5%88%B8), [札](https://hvdic.thivien.net/whv/%E6%9C%AD), [覚](https://hvdic.thivien.net/whv/%E8%A6%9A), [駅](https://hvdic.thivien.net/whv/%E9%A7%85), [焼](https://hvdic.thivien.net/whv/%E7%84%BC).
 
-Nên thêm từ mới vào cuối danh sách. Nếu chèn vào giữa, ranh giới các phần sẽ đổi. Kết quả ghi nhớ gắn với cặp `kanji` và `hiragana`: chỉnh nghĩa tiếng Việt vẫn giữ kết quả, còn đổi Kanji hoặc cách đọc sẽ được coi là một từ mới. Tránh thêm hai từ có cùng cả Kanji lẫn hiragana.
+Nên thêm từ mới vào cuối danh sách. Nếu chèn vào giữa, ranh giới các phần có thể đổi. Kết quả ghi nhớ mặc định gắn với cặp `kanji` và `hiragana`. Khi cố ý đưa từ trùng vào phần khác để ôn lại, thêm trường `id` duy nhất để lưu tiến trình riêng, ví dụ `id: "情報|じょうほう|kanji4"`.
 
 ## 4. Cách lật flashcard hoạt động
 

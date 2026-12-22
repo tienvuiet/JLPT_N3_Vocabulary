@@ -1,4 +1,5 @@
-// Từ vựng theo thứ tự trong kanji.txt đến kanji4.txt, bỏ các từ trùng.
+// Từ vựng theo thứ tự trong kanji.txt đến kanji4.txt.
+// Phần 4 giữ đủ các từ ôn lại có chủ đích trong kanji4.txt.
 // Mỗi thẻ ghi âm Hán-Việt và nghĩa từng chữ Kanji.
 const vocabulary = [
   { kanji: "包みます", hiragana: "つつみます", hanViet: "BAO", kanjiMeaning: "包 (bao): gói, bọc", meaning: "Gói, bọc" },
@@ -119,7 +120,8 @@ const vocabulary = [
   { kanji: "商品", hiragana: "しょうひん", hanViet: "THƯƠNG PHẨM", kanjiMeaning: "商 (thương): buôn bán · 品 (phẩm): vật phẩm, phẩm chất", meaning: "Hàng hóa, sản phẩm" },
   { kanji: "確認します", hiragana: "かくにんします", hanViet: "XÁC NHẬN", kanjiMeaning: "確 (xác): chắc chắn, xác thực · 認 (nhận): nhận biết, công nhận", meaning: "Kiểm tra, xác nhận" },
   { kanji: "冷えました", hiragana: "ひえました", hanViet: "LÃNH", kanjiMeaning: "冷 (lãnh): lạnh", meaning: "Nguội đi, lạnh đi" },
-  { kanji: "転びます", hiragana: "ころびます", hanViet: "CHUYỂN", kanjiMeaning: "転 (chuyển): xoay, chuyển động, ngã", meaning: "Ngã" },
+  { kanji: "転びます", hiragana: "ころびます", hanViet: "CHUYỂN", kanjiMeaning: "転 (chuyển): xoay, chuyển động, ngã", meaning: "Ngã", startsPart: true },
+  { kanji: "情報", hiragana: "じょうほう", hanViet: "TÌNH BÁO", kanjiMeaning: "情 (tình): tình cảm, tình hình · 報 (báo): báo tin, thông báo", meaning: "Thông tin", id: "情報|じょうほう|kanji4" },
   { kanji: "技術", hiragana: "ぎじゅつ", hanViet: "KỸ THUẬT", kanjiMeaning: "技 (kỹ): kỹ năng · 術 (thuật): kỹ thuật, phương pháp", meaning: "Kỹ thuật, công nghệ" },
   { kanji: "学びます", hiragana: "まなびます", hanViet: "HỌC", kanjiMeaning: "学 (học): học tập", meaning: "Học." },
   { kanji: "目指します", hiragana: "めざします", hanViet: "MỤC CHỈ", kanjiMeaning: "目 (mục): mắt, mục tiêu · 指 (chỉ): ngón tay, chỉ hướng", meaning: "Hướng tới, đặt mục tiêu." },
@@ -132,8 +134,10 @@ const vocabulary = [
   { kanji: "燃えます", hiragana: "もえます", hanViet: "NHIÊN", kanjiMeaning: "燃 (nhiên): cháy, đốt", meaning: "Bốc cháy, cháy" },
   { kanji: "位置", hiragana: "いち", hanViet: "VỊ TRÍ", kanjiMeaning: "位 (vị): vị trí, ngôi · 置 (trí): đặt, để", meaning: "Vị trí" },
   { kanji: "計算", hiragana: "けいさん", hanViet: "KẾ TOÁN", kanjiMeaning: "計 (kế): tính toán, kế hoạch · 算 (toán): tính toán", meaning: "Tính toán" },
+  { kanji: "回します", hiragana: "まわします", hanViet: "HỒI", kanjiMeaning: "回 (hồi): quay, vòng", meaning: "Xoay", id: "回します|まわします|kanji4" },
   { kanji: "禁煙", hiragana: "きんえん", hanViet: "CẤM YÊN", kanjiMeaning: "禁 (cấm): ngăn cấm · 煙 (yên): khói", meaning: "Cấm hút thuốc" },
   { kanji: "理由", hiragana: "りゆう", hanViet: "LÝ DO", kanjiMeaning: "理 (lý): lý lẽ, lý do · 由 (do): do, nguyên do", meaning: "Lý do" },
+  { kanji: "島", hiragana: "しま", hanViet: "ĐẢO", kanjiMeaning: "島 (đảo): hòn đảo", meaning: "Hòn đảo", id: "島|しま|kanji4" },
   { kanji: "記念", hiragana: "きねん", hanViet: "KÝ NIỆM", kanjiMeaning: "記 (ký): ghi chép · 念 (niệm): ý nghĩ, ghi nhớ", meaning: "Kỷ niệm" },
   { kanji: "一般的", hiragana: "いっぱんてき", hanViet: "NHẤT BAN ĐÍCH", kanjiMeaning: "一 (nhất): một · 般 (ban): loại, dạng · 的 (đích): mục tiêu, thuộc về", meaning: "Phổ biến" },
   { kanji: "必ず", hiragana: "かならず", hanViet: "TẤT", kanjiMeaning: "必 (tất): nhất định, tất yếu", meaning: "Nhất định, chắc chắn" },
@@ -149,6 +153,8 @@ const vocabulary = [
   { kanji: "違います", hiragana: "ちがいます", hanViet: "VI", kanjiMeaning: "違 (vi): khác, sai lệch", meaning: "Khác" },
   { kanji: "関係", hiragana: "かんけい", hanViet: "QUAN HỆ", kanjiMeaning: "関 (quan): cửa ải, liên quan · 係 (hệ): liên hệ, gắn kết", meaning: "Mối quan hệ" },
   { kanji: "教師", hiragana: "きょうし", hanViet: "GIÁO SƯ", kanjiMeaning: "教 (giáo): dạy · 師 (sư): thầy, người có chuyên môn", meaning: "Giáo viên" },
+  { kanji: "逃げる", hiragana: "にげる", hanViet: "ĐÀO", kanjiMeaning: "逃 (đào): chạy trốn", meaning: "Bỏ chạy, chạy thoát", id: "逃げる|にげる|kanji4" },
+  { kanji: "焼きます", hiragana: "やきます", hanViet: "THIÊU", kanjiMeaning: "焼 (thiêu): đốt, nướng", meaning: "Nướng", id: "焼きます|やきます|kanji4" },
   { kanji: "波", hiragana: "なみ", hanViet: "BA", kanjiMeaning: "波 (ba): sóng", meaning: "Sóng" },
   { kanji: "速い", hiragana: "はやい", hanViet: "TỐC", kanjiMeaning: "速 (tốc): nhanh, tốc độ", meaning: "Nhanh về tốc độ" },
   { kanji: "腕を組みます", hiragana: "うでをくみます", hanViet: "OẢN TỔ", kanjiMeaning: "腕 (oản): cánh tay, cổ tay · 組 (tổ): ghép, nhóm lại", meaning: "Khoanh tay" },
@@ -159,12 +165,14 @@ const vocabulary = [
 const WORDS_PER_PART = 40;
 const STORAGE_KEY = "kotoba-kanji-v1";
 const parts = [];
-for (let start = 0; start < vocabulary.length; start += WORDS_PER_PART) {
-  parts.push(vocabulary.slice(start, start + WORDS_PER_PART));
+for (const word of vocabulary) {
+  const lastPart = parts.at(-1);
+  if (!lastPart || lastPart.length === WORDS_PER_PART || word.startsPart) parts.push([]);
+  parts.at(-1).push(word);
 }
 
-// Dùng nội dung từ làm mã định danh: xáo trộn không làm mất kết quả đã nhớ.
-function wordKey(word) { return word.kanji + "|" + word.hiragana; }
+// Thẻ ôn lại có mã riêng để lưu tiến trình độc lập với từ ở phần trước.
+function wordKey(word) { return word.id || word.kanji + "|" + word.hiragana; }
 const wordsByKey = new Map(vocabulary.map(word => [wordKey(word), word]));
 const $ = id => document.getElementById(id);
 let storageAvailable = true;
@@ -203,7 +211,11 @@ function loadState() {
     // Bổ sung các từ mới, bỏ từ đã xóa, không giữ bản sao trùng lặp.
     const keys = new Set(session.order);
     const order = Array.isArray(old.order) ? [...new Set(old.order.filter(key => keys.has(key)))] : [];
-    session.order = order.concat(session.order.filter(key => !order.includes(key)));
+    const originalOrder = session.order.filter(key => order.includes(key));
+    // Chèn thẻ mới theo thứ tự nguồn nếu phần học chưa được xáo trộn.
+    if (order.some((key, index) => key !== originalOrder[index])) {
+      session.order = order.concat(session.order.filter(key => !order.includes(key)));
+    }
     session.cursor = Number.isInteger(old.cursor) && old.cursor >= 0 && old.cursor < session.order.length ? old.cursor : 0;
     session.currentKey = keys.has(old.currentKey) ? old.currentKey : session.order[session.cursor];
     session.filter = old.filter === "known" ? "known" : "missed";
@@ -371,7 +383,7 @@ function render() {
   $("part-progress").max = part.length;
   $("part-progress").value = known;
   $("part-label").textContent = `PHẦN ${String(state.activePart + 1).padStart(2, "0")}`;
-  const start = state.activePart * WORDS_PER_PART + 1;
+  const start = parts.slice(0, state.activePart).reduce((total, part) => total + part.length, 1);
   $("part-range").textContent = `Từ ${String(start).padStart(2, "0")}–${start + part.length - 1}`;
   const status = state.statuses[session.currentKey];
   $("word-status").dataset.status = status || "new";
