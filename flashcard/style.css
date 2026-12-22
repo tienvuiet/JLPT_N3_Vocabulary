@@ -156,7 +156,7 @@ kbd { padding: 2px 6px; border: 1px solid #dce4d6; border-radius: 5px; backgroun
   .course-heading .eyebrow { display: none; }
   h2 { justify-content: flex-end; margin: 0; font-size: 18px; }
   .course-heading p { font-size: 12px; }
-  .part-list { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
+  .part-list { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; }
   .part-button { min-height: 64px; padding: 10px 14px; border-color: #e5ebe0; background: #f7f9f3; }
   .part-button.active { background: #eaf3e7; }
   .part-groups { margin: 6px 0 0; }
@@ -172,6 +172,9 @@ kbd { padding: 2px 6px; border: 1px solid #dce4d6; border-radius: 5px; backgroun
   .topbar { display: none; }
   .study { padding-top: 27px; }
   h1 { font-size: clamp(28px, 4.1vw, 36px); }
+}
+@media (max-width: 700px) {
+  .part-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
   .sidebar { padding: 15px 16px; gap: 12px; }

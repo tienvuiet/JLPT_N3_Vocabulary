@@ -8,7 +8,7 @@ Website đã được tạo sẵn trong thư mục `flashcard`, sử dụng HTML
 flashcard/
 ├── index.html   # Nội dung và các nút trên trang
 ├── style.css    # Giao diện, responsive và hiệu ứng lật 3D
-└── script.js    # 40 từ từ kanji.txt và toàn bộ chức năng học
+└── script.js    # 153 từ từ bốn file Kanji và toàn bộ chức năng học
 ```
 
 Ba file đã có đầy đủ code. Bạn có thể mở chúng bằng VS Code hoặc Notepad để chỉnh sửa. Nếu tạo lại ở nơi khác, tạo thư mục `flashcard`, sao chép cả ba file vào cùng thư mục và lưu bằng **UTF-8**. Đảm bảo tên file không bị thành `index.html.txt`.
@@ -17,7 +17,7 @@ Ba file đã có đầy đủ code. Bạn có thể mở chúng bằng VS Code h
 
 Nhấp đúp `flashcard/index.html` để mở bằng Chrome, Edge hoặc Firefox. Không cần cài đặt hay chạy lệnh. Website dùng được khi không có mạng.
 
-- Chọn **Phần 1** để học 40 từ theo thứ tự trong `kanji.txt`.
+- Chọn **Phần 1–4** để học 153 từ theo thứ tự trong `kanji.txt`, `kanji2.txt`, `kanji3.txt` và `kanji4.txt`. Ba phần đầu có 40 từ, phần cuối có 33 từ. Các từ trùng Kanji và Hiragana chỉ xuất hiện một lần.
 - Bấm tên phần trên thanh bên để mở hai mục **Chưa thuộc** và **Đã thuộc**, kèm số lượng từ, ngay bên dưới. Chọn phần khác sẽ thu gọn phần trước; bấm lại phần đang mở để thu gọn. Bấm mục con hoặc dùng hai nút phía trên thẻ để chọn nhóm muốn ôn. Từ mới và từ từng đánh dấu **Chưa nhớ** đều nằm trong **Chưa thuộc**; kết quả **Đã nhớ** đã lưu trước đây được chuyển vào **Đã thuộc**.
 - Mặt trước chỉ có từ tiếng Nhật trong trường `kanji`. Bấm vào thẻ hoặc nhấn **Space** để xem âm Hán-Việt, nghĩa cơ bản theo từng chữ Kanji, cách đọc Hiragana và nghĩa tiếng Việt của cả từ. Ví dụ `包みます` → `BAO` → `包 (bao): gói, bọc` → `つつみます` → Gói, bọc.
 - Bấm **← Từ trước** / **Từ tiếp →** hoặc dùng hai phím mũi tên để chuyển giữa các từ trong nhóm đang chọn. Số thứ tự hiển thị vị trí và tổng số từ của nhóm đó. Thẻ mới luôn quay về mặt Kanji.
@@ -29,7 +29,7 @@ Nhấp đúp `flashcard/index.html` để mở bằng Chrome, Edge hoặc Firefo
 
 Tiến trình, phần và nhóm đang chọn, thẻ đang học và thứ tự xáo trộn được lưu bằng `localStorage`. F5 hoặc mở lại bằng cùng trình duyệt, cùng hồ sơ và cùng đường dẫn file sẽ khôi phục dữ liệu. Mặt thẻ khôi phục luôn là Kanji. Dữ liệu nằm trên thiết bị này, không đồng bộ qua điện thoại/máy tính. Chế độ ẩn danh, xóa dữ liệu trình duyệt hoặc di chuyển file có thể làm mất tiến trình. Nếu trình duyệt chặn lưu trữ, website vẫn học được và hiện thông báo không thể lưu.
 
-Bộ thẻ từ `kanji.txt` bắt đầu với tiến trình mới. Khi cập nhật nội dung thẻ, sửa dữ liệu trong `flashcard/script.js`.
+Bộ thẻ mở rộng sử dụng tiến trình đã lưu của `kanji.txt`. Từ mới được thêm vào nhóm Chưa thuộc. Khi cập nhật nội dung thẻ, sửa dữ liệu trong `flashcard/script.js`.
 
 ## 3. Thêm từ vựng mới
 
@@ -50,6 +50,8 @@ Với từ viết hoàn toàn bằng Hiragana như `おしゃべり`, ghi `hanVi
 Phần Hán-Việt và nghĩa từng chữ dùng để hỗ trợ ghi nhớ; nghĩa của cả từ Nhật có thể khác với nghĩa cộng lại của các chữ riêng, ví dụ `怪我` nghĩa là vết thương. Hãy dùng `hiragana` để đọc từ và `meaning` để hiểu nghĩa của cả từ.
 
 Cách đọc bổ sung trong bộ thẻ. [Kōjien — 表す](https://imidas.jp/kojiten/detail/W-01-1-040-06.html), [Digital Daijisen — 岩](https://kotobank.jp/word/%E5%B2%A9-436822). Âm và nghĩa chữ Hán. [Từ điển Hán Nôm — 岩](https://hvdic.thivien.net/whv/%E5%B2%A9), [降](https://hvdic.thivien.net/whv/%E9%99%8D), [着](https://hvdic.thivien.net/whv/%E7%9D%80).
+
+Tham khảo âm Hán-Việt cho các chữ mới. [券](https://hvdic.thivien.net/whv/%E5%88%B8), [札](https://hvdic.thivien.net/whv/%E6%9C%AD), [覚](https://hvdic.thivien.net/whv/%E8%A6%9A), [駅](https://hvdic.thivien.net/whv/%E9%A7%85), [焼](https://hvdic.thivien.net/whv/%E7%84%BC).
 
 Nên thêm từ mới vào cuối danh sách. Nếu chèn vào giữa, ranh giới các phần sẽ đổi. Kết quả ghi nhớ gắn với cặp `kanji` và `hiragana`: chỉnh nghĩa tiếng Việt vẫn giữ kết quả, còn đổi Kanji hoặc cách đọc sẽ được coi là một từ mới. Tránh thêm hai từ có cùng cả Kanji lẫn hiragana.
 

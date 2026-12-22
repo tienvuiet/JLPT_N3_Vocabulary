@@ -10,7 +10,6 @@ const root = path.resolve(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'flashcard/script.js'), 'utf8');
 const actual = vm.runInNewContext(source.split('const WORDS_PER_PART')[0] + '\nvocabulary');
 const sourceLines = fs.readFileSync(path.join(root, 'kanji.txt'), 'utf8').trim().split(/\r?\n/).filter(line => line.trim());
-assert.equal(actual.length, sourceLines.length, 'One flashcard per vocabulary line');
 assert.equal(new Set(actual.map(word => word.kanji + '|' + word.hiragana)).size, actual.length, 'Flashcards have unique keys');
 assert.ok(actual.every(word => word.hanViet && word.kanjiMeaning && /^\p{Script=Hiragana}+$/u.test(word.hiragana)), 'Every card has Han-Viet, per-character meanings and a Hiragana reading');
 const completedReadings = { 表す: 'あらわす', 岩: 'いわ' };
@@ -34,6 +33,26 @@ sourceLines.forEach((line, index) => {
     assert.equal(vietnamese(word.meaning), vietnamese(meaning));
   }
 });
+const seen = new Set(actual.slice(0, sourceLines.length).map(word => word.kanji + '|' + word.hiragana));
+let nextIndex = sourceLines.length;
+for (const number of [2, 3, 4]) {
+  const lines = fs.readFileSync(path.join(root, `kanji${number}.txt`), 'utf8').split(/\r?\n/).filter(line => line.trim());
+  for (const line of lines) {
+    const parsed = line.trim().match(/^(.+?)（([^）)]+)[）)]\s*[:=–]?\s*(.+)$/u)
+      || line.trim().match(/^(\S+)\s+(\p{Script=Hiragana}+)\s+(.+)$/u);
+    assert.ok(parsed, 'Parse vocabulary line: ' + line);
+    const [, kanji, hiragana, meaning] = parsed;
+    const key = kanji + '|' + hiragana;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const word = actual[nextIndex++];
+    assert.equal(word.kanji, kanji);
+    assert.equal(word.hiragana, hiragana);
+    const normalizeMeaning = text => text.trim().replace(/^[.]{3}Lần$/u, 'Gấp ... lần').replace(/[\\,]$/u, '').toLocaleLowerCase('vi');
+    assert.equal(normalizeMeaning(word.meaning), normalizeMeaning(meaning));
+  }
+}
+assert.equal(actual.length, nextIndex, 'One flashcard per unique vocabulary entry across all four files');
 actual.forEach(word => [...word.kanji].filter(c => /\p{Script=Han}/u.test(c)).forEach(c => assert.ok(word.kanjiMeaning.includes(c + ' ('), 'Every Kanji explained: ' + c)));
 
 const profile = path.join(__dirname, 'chrome-profile-' + Date.now());
@@ -139,11 +158,11 @@ async function main() {
   await send('Page.navigate', { url: 'file:///' + path.join(root, 'index.html').replaceAll('\\', '/') + '?mode=study#unit' });
   await delay(300);
   await check('location.pathname.endsWith("/flashcard/index.html") && typeof state !== "undefined"', 'Root index redirects to working flashcard page');
-  await check('new URLSearchParams(location.search).get("v") === "kanji-40-v2" && new URLSearchParams(location.search).get("mode") === "study" && location.hash === "#unit"', 'Redirect uses the current deck URL and preserves the original query and fragment');
-  await check('[...document.scripts].some(script => script.src.endsWith("/script.js?v=kanji-40-v2")) && [...document.styleSheets].some(sheet => sheet.href?.endsWith("/style.css?v=kanji-40-v2"))', 'The deck script and stylesheet use versioned URLs');
+  await check('new URLSearchParams(location.search).get("v") === "kanji-153-v1" && new URLSearchParams(location.search).get("mode") === "study" && location.hash === "#unit"', 'Redirect uses the current deck URL and preserves the original query and fragment');
+  await check('[...document.scripts].some(script => script.src.endsWith("/script.js?v=kanji-153-v1")) && [...document.styleSheets].some(sheet => sheet.href?.endsWith("/style.css?v=kanji-153-v1"))', 'The deck script and stylesheet use versioned URLs');
   await evaluate('localStorage.clear(); localStorage.setItem("kotoba-unit01-v1", JSON.stringify({ version: 1, activePart: 0, statuses: { "身長|しんちょう": "known" }, sessions: [] }))');
   await reload();
-  await check('vocabulary.length === 40 && parts.length === 1 && parts[0].length === 40 && $("course-description").textContent === "40 từ · 1 phần học"', '40 words in one part');
+  await check('vocabulary.length === 153 && parts.map(part => part.length).join(",") === "40,40,40,33" && $("course-description").textContent === "153 từ · 4 phần học" && $("unit-progress").max === 153', '153 words in four parts');
   await check('countKnown(vocabulary) === 0 && filteredOrder().length === 40', 'Old deck progress does not carry over to shared words');
   await check('$("kanji").textContent === "包みます" && $("counter").textContent === "1 / 40" && !isFlipped', 'First card has Kanji only');
   await check('[...$("part-list").children].every((section, index) => section.querySelector(".part-groups").hidden === (index !== 0) && section.querySelector(".part-button").getAttribute("aria-expanded") === String(index === 0))', 'Only selected part initially expands its sidebar groups');
@@ -160,7 +179,7 @@ async function main() {
   await check('$("kanji").textContent === "得意" && !isFlipped', 'Right arrow advances and resets front face');
   await evaluate('document.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true })); document.dispatchEvent(new KeyboardEvent("keydown", { key: " ", code: "Space", bubbles: true }))');
   await check('$("kanji").textContent === "包みます" && isFlipped', 'Left arrow returns and Space flips');
-  await check('document.querySelectorAll(".part-group").length === 2 && $("missed-count").textContent === "40" && $("review-known-count").textContent === "0"', 'The part has separate unknown and known groups with counts');
+  await check('document.querySelectorAll(".part-group").length === 8 && $("missed-count").textContent === "40" && $("review-known-count").textContent === "0"', 'All four parts have separate unknown and known groups with counts');
   await evaluate('$("review-known").click()');
   await check('$("study-cards").hidden && !$("empty-group").hidden && $("known").disabled && $("not-known").disabled && currentSession().currentKey === null', 'Empty known group hides cards and disables ratings');
   await evaluate('document.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" })); document.dispatchEvent(new KeyboardEvent("keydown", { key: " ", code: "Space" })); $("known").click()');
@@ -197,9 +216,16 @@ async function main() {
   await check('currentSession().filter === "missed" && currentSession().currentKey === null && $("study-cards").hidden && countKnown(parts[0]) === 40', 'Empty completed group survives refresh');
   await evaluate('$("switch-group").click()');
   await check('filteredOrder().length === 40 && !$("study-cards").hidden && $("counter").textContent === "1 / 40"', 'Completed part can be reviewed in known group');
-  await evaluate('const legacy = { version: 1, activePart: 0, statuses: { [wordKey(vocabulary[0])]: "known", [wordKey(vocabulary[1])]: "missed" }, sessions: parts.map(part => ({ order: part.map(wordKey).reverse(), cursor: 0, currentKey: wordKey(part[0]), history: [], normalSinceReview: 2, lastReviewKey: null })) }; localStorage.setItem(STORAGE_KEY, JSON.stringify(legacy))');
+  await evaluate('const legacy = { version: 1, activePart: 0, statuses: { [wordKey(vocabulary[0])]: "known", [wordKey(vocabulary[1])]: "missed" }, sessions: [ { order: parts[0].map(wordKey).reverse(), cursor: 0, currentKey: wordKey(parts[0][0]), history: [], normalSinceReview: 2, lastReviewKey: null } ] }; localStorage.setItem(STORAGE_KEY, JSON.stringify(legacy))');
   await reload();
   await check('countKnown(parts[0]) === 1 && currentSession().filter === "missed" && filteredOrder().length === 39 && currentSession().order[0] === wordKey(vocabulary[39]) && currentSession().currentKey !== wordKey(vocabulary[0])', 'Old saved progress and shuffle migrate into groups without losing results');
+  await evaluate('$("part-list").children[3].querySelector(".part-button").click()');
+  await check('state.activePart === 3 && $("part-range").textContent === "Từ 121–153" && filteredOrder().length === 33 && countKnown(vocabulary) === 1', 'New last part has 33 fresh cards and retains existing progress');
+  await evaluate('$("known").click()');
+  await reload();
+  await check('state.activePart === 3 && countKnown(parts[3]) === 1 && countKnown(parts[0]) === 1 && filteredOrder().length === 32', 'New part progress and selected part survive refresh');
+  await evaluate('window.confirm = () => true; $("reset").click(); $("part-list").children[0].querySelector(".part-button").click()');
+  await check('countKnown(parts[3]) === 0 && countKnown(parts[0]) === 1', 'Resetting a new part preserves old part progress');
   await evaluate('window.confirm = () => true; $("reset").click()');
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1050, deviceScaleFactor: 1, mobile: false });
   await delay(200);
@@ -254,7 +280,7 @@ async function main() {
   await send('Emulation.setDeviceMetricsOverride', { width: 320, height: 740, deviceScaleFactor: 1, mobile: true });
   await evaluate('state.activePart = 0; currentSession().currentKey = wordKey(vocabulary[10]); render()');
   await check('document.documentElement.scrollWidth <= innerWidth && $("kanji").getBoundingClientRect().width < $("flashcard").getBoundingClientRect().width', 'Long Kanji fits at 320px');
-  await check('vocabulary.every(word => { const partIndex = parts.findIndex(part => part.includes(word)); state.activePart = partIndex; currentSession().currentKey = wordKey(word); render(); setFlipped(true); const card = $("flashcard").getBoundingClientRect(); return $("han-viet").getBoundingClientRect().top >= card.top && $("meaning").getBoundingClientRect().bottom <= card.bottom && $("card-back").scrollHeight <= $("card-back").clientHeight; })', 'All 40 full answers fit at 320px');
+  await check('vocabulary.every(word => { const partIndex = parts.findIndex(part => part.includes(word)); state.activePart = partIndex; currentSession().currentKey = wordKey(word); render(); setFlipped(true); const card = $("flashcard").getBoundingClientRect(); return $("han-viet").getBoundingClientRect().top >= card.top && $("meaning").getBoundingClientRect().bottom <= card.bottom && $("card-back").scrollHeight <= $("card-back").clientHeight; })', 'All 153 full answers fit at 320px');
   await check('$("study-title").textContent === "Mỗi ngày, một chút tiếng Nhật." && $("study-title").textContent === $("study-title").textContent.normalize("NFC") && !getComputedStyle($("study-title")).fontFamily.includes("Georgia") && getComputedStyle($("study-title")).letterSpacing === "normal"', 'Vietnamese title uses correct Unicode and system font without negative spacing');
   for (const [width, height] of [[320,568], [360,640], [375,667], [390,844], [430,932], [600,800], [768,1024], [820,1180], [980,700], [981,700], [1024,768], [1280,720], [1440,900], [1920,1080], [2560,1440], [844,390]]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 });
